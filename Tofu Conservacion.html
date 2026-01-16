@@ -1,0 +1,701 @@
+Tofu Conservacion html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investigación de Conservación de Tofu al Vacío</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome (for icons, replacing SVG) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'soy-white': '#fdfbf7',
+                        'soy-cream': '#f2efe9',
+                        'soy-dark': '#4a403a',
+                        'accent-sage': '#8DA399',
+                        'accent-clay': '#c77d63',
+                        'lab-blue': '#5c7c8a'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles for Chart Containers */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        
+        /* Smooth transitions */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .active-nav {
+            border-bottom: 2px solid #c77d63;
+            color: #4a403a;
+            font-weight: 600;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+
+    <!-- Chosen Palette: Soy & Earth (Minimalist Warm Neutrals) -->
+    <!-- Application Structure Plan: 
+         1. Hero/Intro: Contextualizes the problem (Tofu spoilage) and the goal (Vacuum + Solution).
+         2. Interactive Lab (Home): Dashboard overview of the two main paths (Homemade vs. Chemical).
+         3. Detail Views (Tabs):
+            - Domestic Methods: Focus on accessibility and pantry ingredients.
+            - Chemical Methods: Focus on efficacy and industrial standards.
+         4. Data Center: Visualization of Shelf Life vs. Sensory Impact (Charts).
+         5. Formulation Calculator: Practical tool to convert g/kg logic into actual recipes based on user input weight.
+         Reasoning: This structure moves from "Why" to "How" to "Proof" to "Action", allowing users to understand the science before applying it.
+    -->
+    <!-- Visualization & Content Choices:
+         - Radar Chart: To compare Sensory profiles (Taste, Texture, Smell) vs Preservation Power.
+         - Bar Chart: To compare Shelf Life duration (Days) across methods.
+         - Calculator: Interactive input/output for precise dosing (g/kg).
+         - Cards: To display qualitative info (Pros/Cons) cleanly.
+         - Icons: FontAwesome used instead of SVG for visual cues.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+</head>
+<body class="bg-soy-white text-soy-dark font-sans leading-relaxed selection:bg-accent-sage selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-soy-white/90 backdrop-blur-md border-b border-soy-cream z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-flask text-accent-clay text-xl mr-3"></i>
+                    <span class="font-serif text-xl font-bold text-soy-dark">BioLab Tofu</span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center" id="desktop-nav">
+                    <button onclick="navigate('overview')" class="nav-btn active-nav px-3 py-2 text-sm transition-colors hover:text-accent-clay">Visión General</button>
+                    <button onclick="navigate('homemade')" class="nav-btn px-3 py-2 text-sm transition-colors hover:text-accent-clay">Métodos Caseros</button>
+                    <button onclick="navigate('chemical')" class="nav-btn px-3 py-2 text-sm transition-colors hover:text-accent-clay">Métodos Químicos</button>
+                    <button onclick="navigate('data')" class="nav-btn px-3 py-2 text-sm transition-colors hover:text-accent-clay">Análisis de Datos</button>
+                    <button onclick="navigate('calculator')" class="nav-btn bg-soy-dark text-white rounded-lg px-4 py-2 text-sm hover:bg-opacity-90">Calculadora</button>
+                </div>
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()" class="text-soy-dark hover:text-accent-clay focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Nav -->
+        <div id="mobile-menu" class="hidden md:hidden bg-soy-white border-b border-soy-cream">
+            <button onclick="navigate('overview')" class="block w-full text-left px-4 py-3 text-sm hover:bg-soy-cream">Visión General</button>
+            <button onclick="navigate('homemade')" class="block w-full text-left px-4 py-3 text-sm hover:bg-soy-cream">Métodos Caseros</button>
+            <button onclick="navigate('chemical')" class="block w-full text-left px-4 py-3 text-sm hover:bg-soy-cream">Métodos Químicos</button>
+            <button onclick="navigate('data')" class="block w-full text-left px-4 py-3 text-sm hover:bg-soy-cream">Análisis de Datos</button>
+            <button onclick="navigate('calculator')" class="block w-full text-left px-4 py-3 text-sm bg-soy-cream font-bold">Calculadora</button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen">
+        
+        <!-- SECTION 1: OVERVIEW -->
+        <section id="overview" class="fade-in">
+            <div class="text-center mb-16">
+                <span class="text-accent-sage font-semibold tracking-wider text-sm uppercase">Informe de Investigación Bioquímica</span>
+                <h1 class="text-4xl md:text-5xl font-serif font-bold text-soy-dark mt-4 mb-6">Optimización de la Conservación del Tofu</h1>
+                <p class="max-w-2xl mx-auto text-lg text-gray-600">
+                    El tofu es un sustrato rico en proteínas con un pH casi neutro, lo que lo hace altamente susceptible al deterioro microbiano. Esta aplicación interactiva presenta estrategias para extender la vida útil mediante soluciones acuosas y envasado al vacío, equilibrando la seguridad alimentaria con la calidad sensorial.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-soy-cream flex flex-col items-center text-center card-hover transition-all duration-300">
+                    <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-bacteria text-red-400 text-2xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">El Problema</h3>
+                    <p class="text-sm text-gray-500">Alta actividad de agua (aw) y pH neutro permiten el crecimiento rápido de Pseudomonas y coliformes en 3-5 días.</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-soy-cream flex flex-col items-center text-center card-hover transition-all duration-300">
+                    <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-box-archive text-blue-400 text-2xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">La Estrategia</h3>
+                    <p class="text-sm text-gray-500">Combinar el vacío (anaerobiosis) con solutos que modifiquen la presión osmótica o el pH del medio líquido.</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-soy-cream flex flex-col items-center text-center card-hover transition-all duration-300">
+                    <div class="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-leaf text-green-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">El Objetivo</h3>
+                    <p class="text-sm text-gray-500">Extender la vida útil a 20+ días manteniendo la integridad de la textura y un perfil de sabor neutro o complementario.</p>
+                </div>
+            </div>
+
+            <div class="bg-soy-cream rounded-xl p-6 border-l-4 border-accent-clay">
+                <h4 class="font-bold text-soy-dark mb-2"><i class="fa-solid fa-circle-info mr-2"></i>Nota del Investigador</h4>
+                <p class="text-sm text-gray-600">
+                    Las concentraciones presentadas a continuación están optimizadas para minimizar el impacto en el sabor ("flavor taint") mientras se maximiza la inhibición bacteriana. Todos los valores se basan en gramos por kilogramo (g/kg) de Tofu escurrido.
+                </p>
+            </div>
+            
+            <div class="mt-12 text-center">
+                <button onclick="navigate('homemade')" class="bg-accent-clay text-white px-8 py-3 rounded-full font-bold shadow-lg hover:bg-opacity-90 transition transform hover:scale-105">
+                    Explorar Soluciones <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- SECTION 2: HOMEMADE METHODS -->
+        <section id="homemade" class="hidden fade-in">
+            <div class="mb-10">
+                <h2 class="text-3xl font-serif font-bold text-soy-dark">Alternativas Sencillas (Caseras)</h2>
+                <p class="mt-2 text-gray-600">
+                    Métodos accesibles utilizando ingredientes de despensa común. Estas soluciones funcionan principalmente mediante la reducción del pH o el aumento de la presión osmótica para crear un ambiente hostil para las bacterias.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Method 1 -->
+                <div class="bg-white rounded-xl shadow-sm border border-soy-cream overflow-hidden">
+                    <div class="bg-orange-50 p-4 border-b border-orange-100 flex justify-between items-center">
+                        <h3 class="font-bold text-lg text-orange-900">Salmuera Ligera (Sal Marina)</h3>
+                        <span class="bg-white px-2 py-1 rounded text-xs font-bold text-orange-600 border border-orange-200">Osmosis</span>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center mb-4 text-sm">
+                            <i class="fa-solid fa-flask text-gray-400 w-6"></i>
+                            <span class="font-semibold mr-2">Concentración:</span> 30g por kg (3%)
+                        </div>
+                        <p class="text-gray-600 mb-4 text-sm">
+                            La sal deshidrata parcialmente las bacterias mediante ósmosis. Una concentración del 3% es el punto óptimo antes de que el tofu se vuelva demasiado salado para su uso general.
+                        </p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-start text-sm"><i class="fa-solid fa-check text-green-500 mt-1 mr-2"></i><span>Mejora la firmeza del tofu.</span></li>
+                            <li class="flex items-start text-sm"><i class="fa-solid fa-check text-green-500 mt-1 mr-2"></i><span>Económico y natural.</span></li>
+                            <li class="flex items-start text-sm"><i class="fa-solid fa-triangle-exclamation text-amber-500 mt-1 mr-2"></i><span>Imparte sabor salado (requiere enjuague).</span></li>
+                        </ul>
+                        <div class="bg-gray-50 p-3 rounded text-xs text-gray-500">
+                            <strong>Aplicación:</strong> Disolver la sal en agua hervida fría antes de envasar al vacío.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Method 2 -->
+                <div class="bg-white rounded-xl shadow-sm border border-soy-cream overflow-hidden">
+                    <div class="bg-yellow-50 p-4 border-b border-yellow-100 flex justify-between items-center">
+                        <h3 class="font-bold text-lg text-yellow-900">Acidificación (Limón/Vinagre)</h3>
+                        <span class="bg-white px-2 py-1 rounded text-xs font-bold text-yellow-600 border border-yellow-200">Control pH</span>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center mb-4 text-sm">
+                            <i class="fa-solid fa-flask text-gray-400 w-6"></i>
+                            <span class="font-semibold mr-2">Concentración:</span> 20ml por kg
+                        </div>
+                        <p class="text-gray-600 mb-4 text-sm">
+                            Reducir el pH por debajo de 4.5 inhibe el crecimiento de la mayoría de patógenos. El jugo de limón aporta ácido cítrico y el vinagre ácido acético.
+                        </p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-start text-sm"><i class="fa-solid fa-check text-green-500 mt-1 mr-2"></i><span>Alta efectividad antimicrobiana.</span></li>
+                            <li class="flex items-start text-sm"><i class="fa-solid fa-check text-green-500 mt-1 mr-2"></i><span>Evita la formación de "limo" superficial.</span></li>
+                            <li class="flex items-start text-sm"><i class="fa-solid fa-triangle-exclamation text-amber-500 mt-1 mr-2"></i><span>Altera significativamente el sabor (ácido).</span></li>
+                        </ul>
+                        <div class="bg-gray-50 p-3 rounded text-xs text-gray-500">
+                            <strong>Aplicación:</strong> Mezclar con agua (proporción 1:5) para cubrir el tofu.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Method 3 -->
+                <div class="bg-white rounded-xl shadow-sm border border-soy-cream overflow-hidden col-span-1 lg:col-span-2">
+                    <div class="bg-teal-50 p-4 border-b border-teal-100 flex justify-between items-center">
+                        <h3 class="font-bold text-lg text-teal-900">Blanqueado + Vacío (Térmico)</h3>
+                        <span class="bg-white px-2 py-1 rounded text-xs font-bold text-teal-600 border border-teal-200">Físico</span>
+                    </div>
+                    <div class="p-6 flex flex-col md:flex-row gap-6">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-4 text-sm">
+                                <i class="fa-solid fa-temperature-full text-gray-400 w-6"></i>
+                                <span class="font-semibold mr-2">Proceso:</span> Hervir 2 min
+                            </div>
+                            <p class="text-gray-600 mb-4 text-sm">
+                                No es un aditivo, sino un pre-tratamiento. Hervir el tofu en agua con sal por 2 minutos antes de enfriar rápidamente y envasar al vacío esteriliza la superficie.
+                            </p>
+                        </div>
+                        <div class="flex-1 border-l border-gray-100 md:pl-6">
+                            <h4 class="font-bold text-sm mb-2">Resultados:</h4>
+                            <div class="relative w-full bg-gray-200 rounded-full h-2.5 mb-1">
+                                <div class="bg-teal-500 h-2.5 rounded-full" style="width: 70%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mb-3">Eficacia sin aditivos (7/10)</p>
+                            
+                            <h4 class="font-bold text-sm mb-2">Impacto Sabor:</h4>
+                            <div class="relative w-full bg-gray-200 rounded-full h-2.5 mb-1">
+                                <div class="bg-gray-400 h-2.5 rounded-full" style="width: 10%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500">Mínimo (1/10)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: CHEMICAL METHODS -->
+        <section id="chemical" class="hidden fade-in">
+            <div class="mb-10">
+                <h2 class="text-3xl font-serif font-bold text-soy-dark">Alternativas Químicas (Sofisticadas)</h2>
+                <p class="mt-2 text-gray-600">
+                    Conservantes de grado alimenticio utilizados en la industria. Requieren balanzas de precisión (0.01g) para dosificar correctamente y cumplir con regulaciones de ingesta diaria admisible (IDA).
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow border border-soy-cream overflow-hidden mb-8">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-50 text-gray-700 font-bold uppercase text-xs">
+                            <tr>
+                                <th class="px-6 py-4">Compuesto</th>
+                                <th class="px-6 py-4">Dosis (g/kg Tofu)</th>
+                                <th class="px-6 py-4">Función Principal</th>
+                                <th class="px-6 py-4">Impacto Sensorial</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr class="hover:bg-blue-50 transition-colors group cursor-pointer" onclick="updateChemDetail('sorbato')">
+                                <td class="px-6 py-4 font-medium text-soy-dark">Sorbato de Potasio <span class="text-xs text-gray-400 block group-hover:text-blue-500">E202</span></td>
+                                <td class="px-6 py-4 font-mono text-blue-600 bg-blue-50/50 rounded">1.0 g</td>
+                                <td class="px-6 py-4">Inhibidor de mohos y levaduras</td>
+                                <td class="px-6 py-4 text-green-600">Neutro</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50 transition-colors group cursor-pointer" onclick="updateChemDetail('propionato')">
+                                <td class="px-6 py-4 font-medium text-soy-dark">Propionato de Calcio <span class="text-xs text-gray-400 block group-hover:text-blue-500">E282</span></td>
+                                <td class="px-6 py-4 font-mono text-blue-600 bg-blue-50/50 rounded">2.0 g</td>
+                                <td class="px-6 py-4">Anti-moho y anti-bacteriano (Bacillus)</td>
+                                <td class="px-6 py-4 text-amber-600">Ligeramente amargo</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50 transition-colors group cursor-pointer" onclick="updateChemDetail('lactato')">
+                                <td class="px-6 py-4 font-medium text-soy-dark">Lactato de Sodio <span class="text-xs text-gray-400 block group-hover:text-blue-500">E325</span></td>
+                                <td class="px-6 py-4 font-mono text-blue-600 bg-blue-50/50 rounded">15.0 g</td>
+                                <td class="px-6 py-4">Reduce actividad de agua (aw)</td>
+                                <td class="px-6 py-4 text-green-600">Ligeramente salado</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50 transition-colors group cursor-pointer" onclick="updateChemDetail('nisina')">
+                                <td class="px-6 py-4 font-medium text-soy-dark">Nisina <span class="text-xs text-gray-400 block group-hover:text-blue-500">E234</span></td>
+                                <td class="px-6 py-4 font-mono text-blue-600 bg-blue-50/50 rounded">0.05 g</td>
+                                <td class="px-6 py-4">Bacteriocina (Mata Gram-positivas)</td>
+                                <td class="px-6 py-4 text-green-600">Indetectable</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Dynamic Detail Panel -->
+            <div id="chem-detail-panel" class="bg-lab-blue/10 rounded-xl p-6 border border-lab-blue/20 transition-all">
+                <div class="flex items-start">
+                    <i class="fa-solid fa-microscope text-lab-blue text-2xl mr-4 mt-1"></i>
+                    <div>
+                        <h4 id="chem-title" class="font-bold text-lg text-soy-dark">Seleccione un compuesto arriba</h4>
+                        <p id="chem-desc" class="text-sm text-gray-600 mt-2">
+                            Haga clic en una fila de la tabla para ver los detalles técnicos, mecanismo de acción y recomendaciones de preparación de la solución.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: DATA ANALYSIS -->
+        <section id="data" class="hidden fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-serif font-bold text-soy-dark">Análisis de Datos</h2>
+                <p class="mt-2 text-gray-600">Comparativa de eficacia (vida útil) frente a la calidad del producto final.</p>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 mb-12">
+                <!-- Chart 1: Shelf Life -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-soy-cream">
+                    <h3 class="font-bold text-gray-700 mb-4 text-center">Vida Útil Estimada (Refrigerado 4°C)</h3>
+                    <div class="chart-container">
+                        <canvas id="shelfLifeChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-gray-400 mt-2">Días hasta deterioro sensorial o carga microbiana > 10^7 UFC/g</p>
+                </div>
+
+                <!-- Chart 2: Sensory Profile -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-soy-cream">
+                    <h3 class="font-bold text-gray-700 mb-4 text-center">Perfil Sensorial (Radar)</h3>
+                    <div class="chart-container">
+                        <canvas id="sensoryChart"></canvas>
+                    </div>
+                    <div class="flex justify-center gap-4 mt-2 text-xs">
+                        <span class="flex items-center"><span class="w-3 h-3 bg-red-400 rounded-full mr-1"></span> Control</span>
+                        <span class="flex items-center"><span class="w-3 h-3 bg-blue-400 rounded-full mr-1"></span> Químico</span>
+                        <span class="flex items-center"><span class="w-3 h-3 bg-orange-400 rounded-full mr-1"></span> Casero</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Box -->
+            <div class="bg-accent-sage/10 p-6 rounded-xl border border-accent-sage/20">
+                <h4 class="font-bold text-accent-sage mb-2">Conclusión del Análisis</h4>
+                <p class="text-sm text-gray-700">
+                    El <strong>Sorbato de Potasio (1g/kg)</strong> combinado con vacío ofrece el mejor equilibrio, triplicando la vida útil con impacto nulo en el sabor. Para soluciones caseras, la <strong>Salmuera al 3%</strong> es superior en textura, aunque limita la versatilidad culinaria por la salinidad. El <strong>blanqueado previo</strong> es un paso crítico obligatorio para cualquier método.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 5: CALCULATOR -->
+        <section id="calculator" class="hidden fade-in">
+            <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-lg border border-soy-cream overflow-hidden">
+                <div class="bg-soy-dark text-white p-6">
+                    <h2 class="text-2xl font-serif font-bold"><i class="fa-solid fa-calculator mr-3"></i>Calculadora de Formulación</h2>
+                    <p class="text-white/70 text-sm mt-1">Determine la cantidad exacta de soluto para su lote de Tofu.</p>
+                </div>
+                
+                <div class="p-8">
+                    <!-- Step 1: Weight -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">1. Peso del Tofu (Escurrido)</label>
+                        <div class="relative">
+                            <input type="number" id="tofuWeight" placeholder="Ej: 500" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-accent-clay focus:outline-none text-lg font-mono" oninput="calculateDosage()">
+                            <span class="absolute right-4 top-4 text-gray-400 font-bold">gramos</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Method -->
+                    <div class="mb-8">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">2. Método de Conservación</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="selectMethod('salt')" class="calc-btn p-3 border rounded-lg text-sm hover:bg-orange-50 focus:ring-2 ring-orange-200 transition" data-method="salt">
+                                <span class="font-bold block">Salmuera</span>
+                                <span class="text-xs text-gray-500">Casero</span>
+                            </button>
+                            <button onclick="selectMethod('acid')" class="calc-btn p-3 border rounded-lg text-sm hover:bg-yellow-50 focus:ring-2 ring-yellow-200 transition" data-method="acid">
+                                <span class="font-bold block">Ácido Cítrico</span>
+                                <span class="text-xs text-gray-500">Casero</span>
+                            </button>
+                            <button onclick="selectMethod('sorbate')" class="calc-btn p-3 border rounded-lg text-sm hover:bg-blue-50 focus:ring-2 ring-blue-200 transition" data-method="sorbate">
+                                <span class="font-bold block">Sorbato K</span>
+                                <span class="text-xs text-gray-500">Químico</span>
+                            </button>
+                            <button onclick="selectMethod('propionate')" class="calc-btn p-3 border rounded-lg text-sm hover:bg-blue-50 focus:ring-2 ring-blue-200 transition" data-method="propionate">
+                                <span class="font-bold block">Propionato Ca</span>
+                                <span class="text-xs text-gray-500">Químico</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Result -->
+                    <div class="bg-soy-cream rounded-xl p-6 border-t-4 border-accent-clay animate-pulse" id="resultBox">
+                        <div class="flex justify-between items-end">
+                            <div>
+                                <p class="text-xs uppercase tracking-wide text-gray-500 font-bold mb-1">Añadir a la solución:</p>
+                                <h3 class="text-4xl font-mono font-bold text-soy-dark" id="resultValue">0.0 g</h3>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-bold text-accent-clay" id="resultName">-</p>
+                                <p class="text-xs text-gray-400">Disolver en agua mín.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-soy-dark text-soy-cream py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="font-serif text-lg mb-2">BioLab Tofu</p>
+            <p class="text-xs text-white/40 max-w-md mx-auto">
+                Los métodos químicos deben ser manipulados con precaución. Esta herramienta es para fines informativos y educativos. Respete siempre las normativas locales de seguridad alimentaria.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // State Management
+        let currentTab = 'overview';
+        let currentMethod = 'salt';
+        const methodData = {
+            'salt': { name: 'Sal Marina', ratio: 0.03, unit: 'g' }, // 3% = 0.03
+            'acid': { name: 'Jugo de Limón', ratio: 20, unit: 'ml' }, // 20ml/kg -> simple ratio for calc
+            'sorbate': { name: 'Sorbato de Potasio', ratio: 0.001, unit: 'g' }, // 1g/kg
+            'propionate': { name: 'Propionato de Calcio', ratio: 0.002, unit: 'g' } // 2g/kg
+        };
+
+        const chemicalDetails = {
+            'sorbato': {
+                title: 'Sorbato de Potasio (C6H7KO2)',
+                desc: 'Es la sal de potasio del ácido sórbico. Interfiere con los sistemas enzimáticos celulares y la permeabilidad de la membrana de mohos y levaduras. <strong>Modo de uso:</strong> Es altamente soluble en agua. Preparar una solución al 10% y dosificar según el peso del tofu para alcanzar 1g/kg final, o añadir directamente al agua de envasado.'
+            },
+            'propionato': {
+                title: 'Propionato de Calcio (C6H10CaO4)',
+                desc: 'Efectivo contra Bacillus subtilis, responsable de la viscosidad en productos de soja. Puede afectar ligeramente el sabor. <strong>Modo de uso:</strong> Menos soluble que el sorbato. Disolver bien en agua tibia antes de añadir al envase.'
+            },
+            'lactato': {
+                title: 'Lactato de Sodio (NaC3H5O3)',
+                desc: 'Humectante que reduce la actividad de agua (Aw) disponible para las bacterias sin deshidratar el producto físicamente. Actúa sinérgicamente con otros conservantes. <strong>Modo de uso:</strong> Se vende usualmente en solución líquida al 60%. Ajustar cálculo según concentración comercial.'
+            },
+            'nisina': {
+                title: 'Nisina (Polipéptido)',
+                desc: 'Un antibiótico natural producido por la bacteria Lactococcus lactis. Extremadamente efectivo contra bacterias Gram-positivas y esporas resistentes al calor. <strong>Modo de uso:</strong> Se requiere muy poca cantidad. Caro pero muy efectivo.'
+            }
+        };
+
+        // Navigation Function
+        function navigate(tabId) {
+            // Update Tab State
+            currentTab = tabId;
+            
+            // Hide all sections
+            const sections = ['overview', 'homemade', 'chemical', 'data', 'calculator'];
+            sections.forEach(s => {
+                document.getElementById(s).classList.add('hidden');
+                document.getElementById(s).classList.remove('block');
+            });
+
+            // Show selected section
+            const selected = document.getElementById(tabId);
+            selected.classList.remove('hidden');
+            selected.classList.add('block');
+            
+            // Update Nav Classes
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+                if(btn.getAttribute('onclick').includes(tabId)) {
+                    btn.classList.add('active-nav');
+                }
+            });
+
+            // Mobile menu close
+            document.getElementById('mobile-menu').classList.add('hidden');
+
+            // Trigger Charts if Data section
+            if (tabId === 'data') {
+                renderCharts();
+            }
+            
+            // Scroll to top
+            window.scrollTo(0,0);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Chemical Details Interaction
+        function updateChemDetail(key) {
+            const panel = document.getElementById('chem-detail-panel');
+            const title = document.getElementById('chem-title');
+            const desc = document.getElementById('chem-desc');
+            
+            // Fade effect
+            panel.style.opacity = '0.5';
+            setTimeout(() => {
+                title.innerHTML = chemicalDetails[key].title;
+                desc.innerHTML = chemicalDetails[key].desc;
+                panel.style.opacity = '1';
+            }, 150);
+        }
+
+        // Calculator Logic
+        function selectMethod(method) {
+            currentMethod = method;
+            // Update UI buttons
+            document.querySelectorAll('.calc-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-accent-clay', 'bg-gray-50');
+                if (btn.dataset.method === method) {
+                    btn.classList.add('ring-2', 'ring-accent-clay', 'bg-gray-50');
+                }
+            });
+            calculateDosage();
+        }
+
+        function calculateDosage() {
+            const weightInput = document.getElementById('tofuWeight').value;
+            const resultValue = document.getElementById('resultValue');
+            const resultName = document.getElementById('resultName');
+            const box = document.getElementById('resultBox');
+
+            if (!weightInput || weightInput <= 0) {
+                resultValue.innerText = "0.0 g";
+                resultName.innerText = "-";
+                return;
+            }
+
+            const weight = parseFloat(weightInput); // in grams
+            const method = methodData[currentMethod];
+            
+            let amount = 0;
+            
+            // Calculation logic
+            if (currentMethod === 'acid') {
+                // ml per kg
+                amount = (weight / 1000) * method.ratio; 
+                resultValue.innerText = amount.toFixed(1) + " " + method.unit;
+            } else {
+                // grams ratio
+                amount = weight * method.ratio;
+                resultValue.innerText = amount.toFixed(2) + " " + method.unit;
+            }
+
+            resultName.innerText = method.name;
+            
+            // Visual feedback
+            box.classList.remove('animate-pulse');
+            void box.offsetWidth; // trigger reflow
+            box.classList.add('animate-pulse');
+        }
+
+        // Charts Logic
+        let chartsInitialized = false;
+
+        function renderCharts() {
+            if (chartsInitialized) return;
+            
+            // 1. Shelf Life Chart (Bar)
+            const ctx1 = document.getElementById('shelfLifeChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['Control (Agua)', 'Salmuera (3%)', 'Ácido (Limón)', 'Sorbato K (1g)', 'Propionato Ca'],
+                    datasets: [{
+                        label: 'Días de Vida Útil (4°C)',
+                        data: [4, 10, 14, 21, 18],
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.6)',  // Red
+                            'rgba(249, 115, 22, 0.6)', // Orange
+                            'rgba(234, 179, 8, 0.6)',  // Yellow
+                            'rgba(59, 130, 246, 0.6)', // Blue
+                            'rgba(99, 102, 241, 0.6)'  // Indigo
+                        ],
+                        borderColor: [
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(249, 115, 22, 1)',
+                            'rgba(234, 179, 8, 1)',
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(99, 102, 241, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.raw + ' Días';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Días' }
+                        }
+                    }
+                }
+            });
+
+            // 2. Sensory Radar Chart
+            const ctx2 = document.getElementById('sensoryChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'radar',
+                data: {
+                    labels: ['Neutralidad Sabor', 'Firmeza Textura', 'Olor Fresco', 'Aspecto Visual', 'Facilidad Uso'],
+                    datasets: [
+                        {
+                            label: 'Control',
+                            data: [10, 5, 4, 6, 10],
+                            fill: true,
+                            backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            pointBackgroundColor: 'rgba(239, 68, 68, 1)',
+                        },
+                        {
+                            label: 'Químico (Sorbato)',
+                            data: [9, 8, 9, 9, 6], // High preservation, good taste, harder to use
+                            fill: true,
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            pointBackgroundColor: 'rgba(59, 130, 246, 1)',
+                        },
+                        {
+                            label: 'Casero (Salmuera)',
+                            data: [6, 9, 7, 8, 9], // Salty taste (low neutrality), good firmness, easy use
+                            fill: true,
+                            backgroundColor: 'rgba(249, 115, 22, 0.2)',
+                            borderColor: 'rgba(249, 115, 22, 1)',
+                            pointBackgroundColor: 'rgba(249, 115, 22, 1)',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { display: false },
+                            suggestedMin: 0,
+                            suggestedMax: 10
+                        }
+                    }
+                }
+            });
+
+            chartsInitialized = true;
+        }
+
+        // Initialize Calculator
+        selectMethod('salt');
+
+    </script>
+</body>
+</html>
